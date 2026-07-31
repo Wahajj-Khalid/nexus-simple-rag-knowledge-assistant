@@ -1,0 +1,16 @@
+services:
+  nexus-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexus_rag_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - nexus_data:/app/data
+
+volumes:
+  nexus_data:

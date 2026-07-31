@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+button, 
+button:hover, 
+button:focus, 
+button:active {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    font-family: inherit !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+@keyframes redDotGlow {
+    0%, 100% {
+        r: 4px;
+        opacity: 0.4;
+        filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.4));
+    }
+    50% {
+        r: 7px;
+        opacity: 1;
+        filter: drop-shadow(0 0 10px rgba(239, 68, 68, 1));
+    }
+}
+
+@keyframes plateShuffle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-2px) rotate(0.5deg); }
+    75% { transform: translateY(2px) rotate(-0.5deg); }
+}
+
+.animate-core-pulse {
+    animation: redDotGlow 2.5s infinite ease-in-out;
+}
+
+.animate-plate-shuffle {
+    animation: plateShuffle 7s infinite ease-in-out;
+}
+
+.animate-shuffle-quick {
+    animation: plateShuffle 0.6s ease-in-out;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2a2c3a;
+    border-radius: 3px;
+}
+
+.light ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+}
