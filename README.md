@@ -1,15 +1,15 @@
 # Nexus
 
-Nexus is an intelligent Retrieval-Augmented Generation (RAG) assistant designed for real-time document grounding, vector indexing, and context-aware query synthesis. Built entirely from scratch without external chain framework abstractions like LangChain, Nexus features a modular architecture with a FastAPI backend and a React single-page frontend powered by TypeScript and Tailwind CSS.
+Nexus is an intelligent Retrieval-Augmented Generation (RAG) assistant designed for real-time document grounding, vector indexing, and context-aware query synthesis. Built entirely from scratch without external chain framework abstractions like LangChain, Nexus features a modular monorepo architecture with a FastAPI backend and a React single-page frontend powered by TypeScript and Tailwind CSS.
 
-The system features dynamic document ingestion with automatic parsing for PDFs, DOCX, TXT, and Markdown files. It incorporates hybrid local and cloud vector storage, ephemeral session-only API key management, a high-precision feature-hashed semantic vectorizer, and an interactive performance evaluation dashboard tracking pipeline latency breakdowns and context grounding metrics.
+The system features dynamic document ingestion with automatic parsing for PDFs, DOCX, TXT, and Markdown files. It incorporates hybrid local and cloud vector storage (Local Chroma and Qdrant Cloud), ephemeral session-only API key management, a high-precision feature-hashed semantic vectorizer, an interactive 3D vector geometry canvas, and an evaluation dashboard tracking pipeline latency breakdowns and context grounding metrics.
 
 ---
 
 ## Live Deployment
 
 The application is deployed and can be accessed directly at:
-[Nexus](https://your-deployment-link.com)
+[Nexus](https://nexus-simple-rag-knowledge-assistant.onrender.com)
 
 ---
 
@@ -36,7 +36,7 @@ project-root/
     ├── tailwind.config.js
     ├── tsconfig.json
     ├── vite.config.ts
-    ├── public/           # Static favicons and public assets
+    ├── public/           # Favicons and public assets
     └── src/              # React pages, components, modals, and API client
 ```
 
@@ -44,10 +44,11 @@ project-root/
 
 ## Technical Features
 
-* **Scratch RAG Pipeline**: Built completely without LangChain, providing deterministic control over text parsing, recursive sentence chunking, vector distance scoring, system prompt generation, and evaluation telemetry.
+* **Scratch RAG Pipeline**: Built completely without LangChain, providing deterministic control over text parsing, recursive sentence chunking, vector cosine distance scoring, system prompt generation, and evaluation telemetry.
 * **Dynamic Knowledge Base Management**: Ingest PDF, DOCX, TXT, and Markdown documents at runtime. Deleting a document instantly purges its raw file and vector embeddings from both local and cloud vector stores.
 * **Dual Database and Vector Store Engine**: Supports Cloud PostgreSQL (Neon, Render, Supabase) with local SQLite fallback for persistent user accounts, alongside simultaneous Local Chroma and Qdrant Cloud vector indexing.
-* **Ephemeral Security Policy**: Custom Groq, OpenAI, and Gemini API keys are held strictly in active runtime memory state, automatically clearing upon browser refresh or user sign-out to prevent database persistence.
+* **Ephemeral Security Policy**: Custom Groq, OpenAI, Gemini, and OpenRouter API keys are held strictly in active runtime memory state, automatically clearing upon browser refresh or user sign-out to prevent database persistence.
+* **Interactive 3D Vector Geometry Canvas**: Visualizes 3D directional vector arrows for query and retrieved source vectors with orbitable camera controls and angular distance indicators.
 * **Performance Telemetry and Analytics**: Real-time per-query telemetry tracking embedding latency, retrieval speed, LLM generation time, top similarity percentages, and context grounding scores.
 
 ---

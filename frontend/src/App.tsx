@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopNav } from './components/TopNav';
 import { ChatPage } from './pages/ChatPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { DocumentInspectorPage } from './pages/DocumentInspectorPage';
+import { QueryDetailPage } from './pages/QueryDetailPage';
 import { AuthPage } from './pages/AuthPage';
 import { ProfileModal } from './modals/ProfileModal';
 import { ApiKeysModal } from './modals/ApiKeysModal';
@@ -15,14 +17,12 @@ export const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
 
-  // Validate theme state from LocalStorage (Fallback safely to 'dark')
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('nexus_theme');
     if (saved === 'light' || saved === 'dark') return saved;
     return 'dark';
   });
 
-  // Responsive Sidebar Initialization (Closed by default on <= 768px tablet/mobile)
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && window.innerWidth <= 768) {
       return false;
@@ -31,15 +31,22 @@ export const App: React.FC = () => {
     return saved !== null ? saved === 'true' : true;
   });
 
-  const [activeView, setActiveView] = useState<'chat' | 'knowledge' | 'analytics'>('chat');
+  const [activeView, setActiveView] = useState<'chat' | 'knowledge' | 'analytics' | 'doc-inspector' | 'query-detail'>('chat');
+  const [inspectDoc, setInspectDoc] = useState<Document | null>(null);
+  const [inspectQueryLog, setInspectQueryLog] = useState<any | null>(null);
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
+  
   const [selectedModel, setSelectedModel] = useState<string>('llama-3.3-70b-versatile');
+  const [selectedEmbedding, setSelectedEmbedding] = useState<string>('fastembed');
   const [isLoading, setIsLoading] = useState(false);
   const [latestMetrics, setLatestMetrics] = useState<any>(null);
+
+  const [isIdle, setIsIdle] = useState(false);
+  const idleTimerRef = useRef<any>(null);
 
   const [showProfile, setShowProfile] = useState(false);
   const [showApiKeys, setShowApiKeys] = useState(false);
@@ -50,9 +57,29 @@ export const App: React.FC = () => {
     groq: '',
     openai: '',
     gemini: '',
+    puter: '',
+    openrouter: '',
   });
 
-  // Favicon and Root Theme Synchronizer
+  useEffect(() => {
+    const resetIdleTimer = () => {
+      setIsIdle(false);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(() => {
+        setIsIdle(true);
+      }, 60000);
+    };
+
+    const events = ['mousemove', 'keydown', 'mousedown', 'touchstart'];
+    events.forEach((evt) => window.addEventListener(evt, resetIdleTimer));
+    resetIdleTimer();
+
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     const favicon = document.getElementById('favicon') as HTMLLinkElement;
     if (favicon) {
@@ -68,7 +95,6 @@ export const App: React.FC = () => {
     }
   }, [theme]);
 
-  // Session Restore via JWT
   useEffect(() => {
     const restoreSession = async () => {
       const token = localStorage.getItem('nexus_token');
@@ -130,7 +156,7 @@ export const App: React.FC = () => {
     setLatestMetrics(null);
   };
 
-  const handleSendMessage = async (text: string, model: string) => {
+  const handleSendMessage = async (text: string, model: string, embeddingModel: string) => {
     if (!user) return;
 
     const userMsg: Message = { sender: 'user', content: text };
@@ -145,10 +171,13 @@ export const App: React.FC = () => {
           conv_id: activeConvId,
           query: text,
           model_name: model,
+          embedding_provider: embeddingModel,
           api_keys: {
             groq_api_key: apiKeys.groq,
             openai_api_key: apiKeys.openai,
             gemini_api_key: apiKeys.gemini,
+            puter_api_key: apiKeys.puter,
+            openrouter_api_key: apiKeys.openrouter,
           },
         }),
       });
@@ -175,10 +204,11 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleUploadDocument = async (file: File) => {
+  const handleUploadDocument = async (file: File, embeddingProvider: string) => {
     if (!user) return;
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('embedding_provider', embeddingProvider);
 
     const token = localStorage.getItem('nexus_token');
     const headers: Record<string, string> = {};
@@ -272,7 +302,7 @@ export const App: React.FC = () => {
     setConversations([]);
     setMessages([]);
     setActiveConvId(null);
-    setApiKeys({ groq: '', openai: '', gemini: '' });
+    setApiKeys({ groq: '', openai: '', gemini: '', puter: '', openrouter: '' });
   };
 
   if (isAuthChecking) {
@@ -304,6 +334,7 @@ export const App: React.FC = () => {
         onRenameConv={handleRenameConversation}
         onDeleteConv={handleDeleteConversation}
         username={user.username}
+        isIdle={isIdle}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
@@ -321,6 +352,8 @@ export const App: React.FC = () => {
             isLoading={isLoading}
             selectedModel={selectedModel}
             onSelectModel={setSelectedModel}
+            selectedEmbedding={selectedEmbedding}
+            onSelectEmbedding={setSelectedEmbedding}
             documents={documents}
             latestMetrics={latestMetrics}
           />
@@ -329,14 +362,41 @@ export const App: React.FC = () => {
         {activeView === 'knowledge' && (
           <KnowledgePage
             documents={documents}
+            selectedEmbedding={selectedEmbedding}
+            onSelectEmbedding={setSelectedEmbedding}
             onUpload={handleUploadDocument}
             onDelete={handleDeleteDocument}
             onClearAll={handleClearAllDocuments}
+            onInspectDocument={(doc) => {
+              setInspectDoc(doc);
+              setActiveView('doc-inspector');
+            }}
+          />
+        )}
+
+        {activeView === 'doc-inspector' && inspectDoc && (
+          <DocumentInspectorPage
+            userId={user.id}
+            document={inspectDoc}
+            onBack={() => setActiveView('knowledge')}
           />
         )}
 
         {activeView === 'analytics' && (
-          <AnalyticsPage userId={user.id} />
+          <AnalyticsPage
+            userId={user.id}
+            onSelectQueryLog={(log) => {
+              setInspectQueryLog(log);
+              setActiveView('query-detail');
+            }}
+          />
+        )}
+
+        {activeView === 'query-detail' && inspectQueryLog && (
+          <QueryDetailPage
+            log={inspectQueryLog}
+            onBack={() => setActiveView('analytics')}
+          />
         )}
       </main>
 

@@ -1,3 +1,4 @@
+import json
 import time
 from typing import Dict, Any
 
@@ -70,17 +71,18 @@ class ScratchRAGEngine:
         )
 
         uid = str(user_id)
+        citations_json = json.dumps(citations)
         with DatabaseContext() as db:
             db.execute("""
                 INSERT INTO evaluation_logs (
                     user_id, query, retrieved_count, top_similarity_score,
                     embedding_latency_ms, retrieval_latency_ms, generation_latency_ms,
-                    total_latency_ms, grounding_score, model_used
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    total_latency_ms, grounding_score, model_used, citations
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 uid, metrics["query"], metrics["retrieved_count"], metrics["top_similarity_score"],
                 metrics["embedding_latency_ms"], metrics["retrieval_latency_ms"], metrics["generation_latency_ms"],
-                metrics["total_latency_ms"], metrics["grounding_score"], metrics["model_used"]
+                metrics["total_latency_ms"], metrics["grounding_score"], metrics["model_used"], citations_json
             ))
 
         return {

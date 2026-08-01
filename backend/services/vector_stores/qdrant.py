@@ -54,8 +54,6 @@ class QdrantCloudVectorStore(VectorStoreProvider):
             pass
 
     def add_documents(self, user_id: Any, doc_id: str, chunks: List[str], embeddings: List[List[float]], metadata: List[Dict[str, Any]]):
-        self.local_fallback.add_documents(user_id, doc_id, chunks, embeddings, metadata)
-
         if not self.raw_url or not embeddings:
             return
 
@@ -136,8 +134,6 @@ class QdrantCloudVectorStore(VectorStoreProvider):
         return self.local_fallback.search(user_id, query_embedding, top_k)
 
     def delete_document(self, user_id: Any, doc_id: str):
-        self.local_fallback.delete_document(user_id, doc_id)
-
         if not self.raw_url:
             return
 
@@ -161,8 +157,6 @@ class QdrantCloudVectorStore(VectorStoreProvider):
             pass
 
     def clear_user_store(self, user_id: Any):
-        self.local_fallback.clear_user_store(user_id)
-
         if not self.raw_url:
             return
 

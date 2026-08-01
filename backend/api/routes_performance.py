@@ -1,3 +1,4 @@
+import json
 from fastapi import APIRouter
 from backend.core.db import DatabaseContext
 
@@ -22,11 +23,11 @@ def get_performance_summary(user_id: int):
         """, (uid,))
 
         logs = db.fetchall("""
-            SELECT query, top_similarity_score, total_latency_ms, grounding_score, model_used, created_at
+            SELECT query, top_similarity_score, embedding_latency_ms, retrieval_latency_ms, generation_latency_ms, total_latency_ms, grounding_score, model_used, citations, created_at
             FROM evaluation_logs
             WHERE user_id = ?
             ORDER BY created_at DESC
-            LIMIT 10
+            LIMIT 15
         """, (uid,))
 
     total_q = row["total_queries"] if row and row.get("total_queries") is not None else 0
@@ -36,6 +37,26 @@ def get_performance_summary(user_id: int):
     avg_gen = round(float(row["avg_gen_latency"]), 2) if row and row.get("avg_gen_latency") is not None else 0.0
     avg_sim = round(float(row["avg_similarity_score"]), 4) if row and row.get("avg_similarity_score") is not None else 0.0
     avg_ground = round(float(row["avg_grounding_score"]), 4) if row and row.get("avg_grounding_score") is not None else 0.0
+
+    recent_logs = []
+    for l in logs:
+        try:
+            cit_data = json.loads(l["citations"]) if l.get("citations") else []
+        except Exception:
+            cit_data = []
+
+        recent_logs.append({
+            "query": l["query"],
+            "top_similarity": round(float(l["top_similarity_score"]), 4),
+            "embedding_latency_ms": round(float(l["embedding_latency_ms"] or 0), 2),
+            "retrieval_latency_ms": round(float(l["retrieval_latency_ms"] or 0), 2),
+            "generation_latency_ms": round(float(l["generation_latency_ms"] or 0), 2),
+            "total_latency_ms": round(float(l["total_latency_ms"]), 2),
+            "grounding_score": round(float(l["grounding_score"]), 4),
+            "model_used": l["model_used"],
+            "citations": cit_data,
+            "created_at": str(l["created_at"])
+        })
 
     return {
         "summary": {
@@ -47,12 +68,5 @@ def get_performance_summary(user_id: int):
             "avg_similarity_score": avg_sim,
             "avg_grounding_score": avg_ground
         },
-        "recent_logs": [{
-            "query": l["query"],
-            "top_similarity": round(float(l["top_similarity_score"]), 4),
-            "total_latency_ms": round(float(l["total_latency_ms"]), 2),
-            "grounding_score": round(float(l["grounding_score"]), 4),
-            "model_used": l["model_used"],
-            "created_at": str(l["created_at"])
-        } for l in logs]
+        "recent_logs": recent_logs
     }

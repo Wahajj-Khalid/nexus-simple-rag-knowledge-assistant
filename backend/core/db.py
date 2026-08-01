@@ -25,7 +25,6 @@ def get_db_connection():
 
 
 class DatabaseContext:
-    """Safe, parameterized Database Context Manager for PostgreSQL and SQLite."""
 
     def __init__(self):
         self.is_pg = is_postgres()
@@ -141,9 +140,12 @@ def init_db():
                 total_latency_ms REAL NOT NULL,
                 grounding_score REAL NOT NULL,
                 model_used VARCHAR(100) NOT NULL,
+                citations TEXT DEFAULT '[]',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
             """)
+
+            db.execute("CREATE INDEX IF NOT EXISTS idx_eval_logs_user ON evaluation_logs(user_id, created_at DESC);")
         else:
             db.execute("""
             CREATE TABLE IF NOT EXISTS users (
@@ -203,6 +205,9 @@ def init_db():
                 total_latency_ms REAL NOT NULL,
                 grounding_score REAL NOT NULL,
                 model_used TEXT NOT NULL,
+                citations TEXT DEFAULT '[]',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
             """)
+
+            db.execute("CREATE INDEX IF NOT EXISTS idx_eval_logs_user ON evaluation_logs(user_id, created_at DESC);")

@@ -142,9 +142,10 @@ export const ProfileModal: React.FC<ProfileProps> = ({
                 placeholder="Enter new username"
               />
             </div>
+            {/* Soft-Tint Emerald Pill Button matching input_file_73.png */}
             <button
               type="submit"
-              className="w-full bg-[#059669] hover:bg-[#047857] text-white text-xs py-2.5 rounded-xl font-semibold transition"
+              className="w-full bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs py-2.5 rounded-xl font-bold transition shadow-sm"
             >
               Save Username
             </button>
@@ -184,9 +185,10 @@ export const ProfileModal: React.FC<ProfileProps> = ({
                 placeholder="Confirm new password"
               />
             </div>
+            {/* Soft-Tint Indigo Pill Button matching input_file_74.png */}
             <button
               type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs py-2.5 rounded-xl font-semibold transition"
+              className="w-full bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-400 text-xs py-2.5 rounded-xl font-bold transition shadow-sm"
             >
               Update Password
             </button>

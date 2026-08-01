@@ -7,7 +7,7 @@ from backend.services.llm_providers.default import DefaultFallbackLLMProvider
 class GeminiLLMProvider(LLMProvider):
 
     def __init__(self, model_name: str = "gemini-2.0-flash", api_key: str = ""):
-        self.model_name = model_name
+        self.model_name = "gemini-2.0-flash" if "2.5" in model_name or "1.5" in model_name else model_name
         self.api_key = api_key or settings.GEMINI_API_KEY
         self.fallback = DefaultFallbackLLMProvider("Google Gemini")
 
@@ -27,12 +27,20 @@ class GeminiLLMProvider(LLMProvider):
 
         payload = {"contents": contents}
 
-        with httpx.Client(timeout=45.0) as client:
-            resp = client.post(url, json=payload, headers=headers)
-            if resp.status_code != 200:
+        try:
+            with httpx.Client(timeout=45.0) as client:
+                resp = client.post(url, json=payload, headers=headers)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    return data["candidates"][0]["content"]["parts"][0]["text"]
+                elif resp.status_code in [404, 400]:
+                    # Automatic fallback to gemini-1.5-flash-latest
+                    fallback_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key={self.api_key}"
+                    retry_resp = client.post(fallback_url, json=payload, headers=headers)
+                    if retry_resp.status_code == 200:
+                        retry_data = retry_resp.json()
+                        return retry_data["candidates"][0]["content"]["parts"][0]["text"]
+
                 return f"Gemini API Error ({resp.status_code}): {resp.text}"
-            data = resp.json()
-            try:
-                return data["candidates"][0]["content"]["parts"][0]["text"]
-            except Exception:
-                return "Failed to parse Gemini response payload."
+        except Exception as e:
+            return f"Failed to connect to Gemini API: {str(e)}"

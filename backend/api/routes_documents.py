@@ -1,6 +1,6 @@
 import os
 import uuid
-from fastapi import APIRouter, HTTPException, UploadFile, File, Depends
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 
 from backend.core.config import settings
 from backend.core.db import DatabaseContext
@@ -82,6 +82,25 @@ def list_documents(user_id: int, authenticated_user_id: int = Depends(get_curren
         "chunk_count": r["chunk_count"],
         "uploaded_at": str(r["uploaded_at"])
     } for r in rows]
+
+
+@router.get("/chunks/{user_id}/{doc_id}")
+def get_document_chunks(user_id: int, doc_id: str, authenticated_user_id: int = Depends(get_current_user_id)):
+    vector_store = vector_store_manager.get_store("local")
+    records = vector_store.local_store._in_memory_records
+    uid = str(authenticated_user_id)
+
+    doc_chunks = [
+        {
+            "chunk_index": r["metadata"].get("chunk_index", 0),
+            "text": r["text"],
+            "length": len(r["text"])
+        }
+        for r in records if str(r["user_id"]) == uid and r["doc_id"] == doc_id
+    ]
+    doc_chunks.sort(key=lambda x: x["chunk_index"])
+
+    return {"doc_id": doc_id, "chunks": doc_chunks}
 
 
 @router.delete("/delete/{user_id}/{doc_id}")

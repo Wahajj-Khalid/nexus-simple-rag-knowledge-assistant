@@ -129,9 +129,10 @@ export const AuthPage: React.FC<AuthProps> = ({ onSuccess, theme, onToggleTheme 
 
           {errorMsg && <div className="text-xs text-red-500 font-medium">{errorMsg}</div>}
 
+          {/* Soft-Tint Dulled Emerald Pill Button */}
           <button
             type="submit"
-            className="w-full bg-[#059669] hover:bg-[#047857] text-white font-semibold py-3 rounded-xl text-xs transition shadow-lg"
+            className="w-full bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 font-bold py-3 rounded-xl text-xs transition shadow-sm"
           >
             {tab === 'login' ? 'Sign In to Nexus' : 'Create Account'}
           </button>

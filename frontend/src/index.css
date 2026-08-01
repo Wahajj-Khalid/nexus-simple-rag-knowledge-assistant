@@ -15,6 +15,28 @@ button:active {
     box-shadow: none !important;
 }
 
+/* Global Theme-Matched Text Drag Selection Highlight */
+::selection {
+    background-color: #282a38 !important;
+    color: #ffffff !important;
+}
+
+::-moz-selection {
+    background-color: #282a38 !important;
+    color: #ffffff !important;
+}
+
+.light ::selection {
+    background-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+.light ::-moz-selection {
+    background-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+/* Red Center Dot Breathing Animation */
 @keyframes redDotGlow {
     0%, 100% {
         r: 4px;
@@ -28,6 +50,7 @@ button:active {
     }
 }
 
+/* Database Plate Shuffling Animation */
 @keyframes plateShuffle {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     25% { transform: translateY(-2px) rotate(0.5deg); }

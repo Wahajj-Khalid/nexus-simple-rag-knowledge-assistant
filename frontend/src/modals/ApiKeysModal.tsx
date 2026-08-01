@@ -3,14 +3,16 @@ import React, { useState } from 'react';
 interface ApiKeyProps {
   isOpen: boolean;
   onClose: () => void;
-  apiKeys: { groq: string; openai: string; gemini: string };
-  onSaveKeys: (keys: { groq: string; openai: string; gemini: string }) => void;
+  apiKeys: { groq: string; openai: string; gemini: string; puter?: string; openrouter?: string };
+  onSaveKeys: (keys: { groq: string; openai: string; gemini: string; puter: string; openrouter: string }) => void;
 }
 
 export const ApiKeysModal: React.FC<ApiKeyProps> = ({ isOpen, onClose, apiKeys, onSaveKeys }) => {
   const [groqKey, setGroqKey] = useState(apiKeys.groq);
   const [openaiKey, setOpenaiKey] = useState(apiKeys.openai);
   const [geminiKey, setGeminiKey] = useState(apiKeys.gemini);
+  const [puterKey, setPuterKey] = useState(apiKeys.puter || '');
+  const [openrouterKey, setOpenrouterKey] = useState(apiKeys.openrouter || '');
   const [msg, setMsg] = useState('');
 
   if (!isOpen) return null;
@@ -20,6 +22,8 @@ export const ApiKeysModal: React.FC<ApiKeyProps> = ({ isOpen, onClose, apiKeys, 
       groq: groqKey.trim(),
       openai: openaiKey.trim(),
       gemini: geminiKey.trim(),
+      puter: puterKey.trim(),
+      openrouter: openrouterKey.trim(),
     });
 
     setMsg('API keys saved in active session memory.');
@@ -64,6 +68,28 @@ export const ApiKeysModal: React.FC<ApiKeyProps> = ({ isOpen, onClose, apiKeys, 
           </div>
 
           <div>
+            <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">OpenRouter API Key (Optional)</label>
+            <input
+              type="password"
+              placeholder="sk-or-..."
+              value={openrouterKey}
+              onChange={(e) => setOpenrouterKey(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-[#121318] border border-slate-300 dark:border-[#2a2c3a] text-slate-900 dark:text-white text-xs p-2.5 rounded-xl outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Puter AI Auth Token (Optional)</label>
+            <input
+              type="password"
+              placeholder="Puter Auth Token..."
+              value={puterKey}
+              onChange={(e) => setPuterKey(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-[#121318] border border-slate-300 dark:border-[#2a2c3a] text-slate-900 dark:text-white text-xs p-2.5 rounded-xl outline-none"
+            />
+          </div>
+
+          <div>
             <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">OpenAI API Key</label>
             <input
               type="password"
@@ -88,7 +114,7 @@ export const ApiKeysModal: React.FC<ApiKeyProps> = ({ isOpen, onClose, apiKeys, 
           <button
             type="button"
             onClick={handleSave}
-            className="w-full bg-[#059669] hover:bg-[#047857] text-white text-xs py-2.5 rounded-xl font-semibold transition mt-2"
+            className="w-full bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs py-2.5 rounded-xl font-bold transition mt-2 shadow-sm"
           >
             Save API Keys
           </button>

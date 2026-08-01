@@ -9,7 +9,7 @@ interface SidebarProps {
   activeConvId: string | null;
   onSelectConv: (convId: string) => void;
   onNewChat: () => void;
-  activeView: 'chat' | 'knowledge' | 'analytics';
+  activeView: 'chat' | 'knowledge' | 'analytics' | 'doc-inspector' | 'query-detail';
   onChangeView: (view: 'chat' | 'knowledge' | 'analytics') => void;
   onOpenProfile: () => void;
   onOpenApiKeys: () => void;
@@ -17,6 +17,7 @@ interface SidebarProps {
   onRenameConv: (convId: string, newTitle: string) => void;
   onDeleteConv: (convId: string) => void;
   username: string;
+  isIdle: boolean;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
 }
@@ -36,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onRenameConv,
   onDeleteConv,
   username,
+  isIdle,
   theme,
   onToggleTheme,
 }) => {
@@ -130,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => onChangeView('knowledge')}
             className={`w-full text-sm py-2 px-3 rounded-xl text-left font-medium transition ${
-              activeView === 'knowledge'
+              activeView === 'knowledge' || activeView === 'doc-inspector'
                 ? 'bg-white dark:bg-[#282a38] text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 shadow-sm font-semibold'
                 : 'bg-[#f8fafc] dark:bg-[#20222c] border border-slate-300 dark:border-[#2a2c3a] text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-[#282a38]'
             }`}
@@ -142,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => onChangeView('analytics')}
             className={`w-full text-sm py-2 px-3 rounded-xl text-left font-medium transition ${
-              activeView === 'analytics'
+              activeView === 'analytics' || activeView === 'query-detail'
                 ? 'bg-white dark:bg-[#282a38] text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 shadow-sm font-semibold'
                 : 'bg-[#f8fafc] dark:bg-[#20222c] border border-slate-300 dark:border-[#2a2c3a] text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-[#282a38]'
             }`}
@@ -151,12 +153,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Sticky Recent Chats Header */}
+        {/* Sticky Recent Chats Heading */}
         <div className="flex-shrink-0 mb-1">
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">Recent Chats</span>
         </div>
 
-        {/* ONLY SCROLLABLE SECTION: List of Recent Chats */}
+        {/* ONLY SCROLLABLE AREA: List of Recent Chats */}
         <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-1">
           {conversations.length === 0 ? (
             <div className="text-xs text-slate-500 py-2">No conversations yet</div>
@@ -271,6 +273,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
 
+          {/* User Profile Button with Idle Indicator (Green = Active, Amber = Idle) */}
           <button
             type="button"
             onClick={(e) => {
@@ -280,7 +283,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="w-full bg-white dark:bg-[#20222c] border border-slate-300 dark:border-[#2a2c3a] py-2.5 px-3 rounded-xl flex items-center justify-between text-xs font-medium text-slate-900 dark:text-white shadow-sm"
           >
             <div className="flex items-center gap-2 truncate">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span className={`w-2.5 h-2.5 rounded-full transition-colors duration-500 ${isIdle ? 'bg-amber-500' : 'bg-emerald-500'}`} title={isIdle ? 'Status: Idle (>60s)' : 'Status: Active'}></span>
               <span className="truncate font-semibold">{username}</span>
             </div>
           </button>
