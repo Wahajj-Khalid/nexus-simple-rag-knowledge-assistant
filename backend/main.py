@@ -1,5 +1,4 @@
 import os
-import asyncio
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -11,8 +10,8 @@ from backend.api.routes_auth import router as auth_router
 from backend.api.routes_documents import router as doc_router
 from backend.api.routes_rag import router as rag_router
 from backend.api.routes_performance import router as perf_router
-from backend.services.embeddings import HybridEmbeddingManager
 
+# Initialize Database Schema
 init_db()
 
 app = FastAPI(title="Nexus")
@@ -29,20 +28,6 @@ app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(doc_router, prefix=settings.API_V1_STR)
 app.include_router(rag_router, prefix=settings.API_V1_STR)
 app.include_router(perf_router, prefix=settings.API_V1_STR)
-
-
-@app.on_event("startup")
-async def startup_warmup():
-    """Asynchronously pre-warm the embedding engine so the 1st document upload is instant."""
-    def warmup_task():
-        try:
-            manager = HybridEmbeddingManager()
-            manager.get_query_embedding("Nexus RAG Engine Initializing")
-        except Exception:
-            pass
-
-    asyncio.create_task(asyncio.to_thread(warmup_task))
-
 
 dist_dir = os.path.join(os.getcwd(), "frontend", "dist")
 if os.path.exists(dist_dir):

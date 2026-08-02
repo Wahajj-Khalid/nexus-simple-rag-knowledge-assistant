@@ -2,7 +2,7 @@ import json
 import uuid
 from typing import Optional, Dict
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from backend.core.db import DatabaseContext
 from backend.domain.rag_engine import ScratchRAGEngine
@@ -12,10 +12,13 @@ rag_engine = ScratchRAGEngine()
 
 
 class QueryPayload(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     user_id: int
     conv_id: Optional[str] = None
     query: str
     model_name: str = "llama-3.3-70b-versatile"
+    embedding_provider: str = "fastembed"
     api_keys: Optional[Dict[str, str]] = None
 
 

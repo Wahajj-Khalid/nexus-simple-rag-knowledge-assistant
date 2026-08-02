@@ -1,3 +1,4 @@
+import os
 import re
 from typing import List
 import numpy as np
@@ -7,6 +8,7 @@ from backend.services.embeddings.base import EmbeddingProvider
 
 
 class LightweightSemanticEmbedder:
+    """Feature-Hashed Word and Character N-Gram Semantic Vectorizer (< 20MB RAM)."""
 
     def __init__(self, dim: int = 384):
         self.dim = dim
@@ -44,6 +46,10 @@ class FastEmbedProvider(EmbeddingProvider):
         self._fallback_embedder = LightweightSemanticEmbedder(dim=384)
 
     def _get_model(self):
+        # On memory-constrained hosts (e.g. Render < 512MB RAM), skip loading heavy ONNX binaries
+        if os.getenv("RENDER") or os.getenv("LOW_MEMORY_MODE", "true").lower() == "true":
+            return None
+
         if self._model is None:
             try:
                 from fastembed import TextEmbedding
