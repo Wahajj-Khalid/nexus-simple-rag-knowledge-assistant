@@ -68,8 +68,8 @@ project-root/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/nexus.git
-cd nexus
+git clone https://github.com/Wahajj-Khalid/nexus-simple-rag-knowledge-assistant
+cd nexus-simple-rag-knowledge-assistant
 ```
 
 ### 2. Configure Environment Variables
